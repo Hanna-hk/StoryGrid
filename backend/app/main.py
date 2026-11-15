@@ -11,6 +11,9 @@ from app.database import STORAGE_DIR, SessionLocal, init_db
 from app.models import Brand, Project
 from app.routers import brands, campaign, discord_share, editions, meta, projects
 
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+
 
 def seed_defaults() -> None:
     """Give a fresh install one brand and one project so the first upload works."""
@@ -80,3 +83,8 @@ if (FRONTEND_DIR / "index.html").exists():
         if path and candidate.is_file() and FRONTEND_DIR.resolve() in candidate.parents:
             return FileResponse(candidate)
         return FileResponse(FRONTEND_DIR / "index.html")  # page routes such as /calendar are handled by the React app
+
+
+dist_dir = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if dist_dir.exists():
+    app.mount("/", StaticFiles(directory=str(dist_dir), html=True), name="frontend")
