@@ -1,0 +1,14 @@
+# Optional shortcut: "docker compose up --build" does the same as the docker run line in the Dockerfile.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:8000"
+    volumes:
+      - kb-data:/data
+    env_file:
+      - path: .env
+        required: false
+volumes:
+  kb-data:

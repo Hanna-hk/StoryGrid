@@ -1,0 +1,16 @@
+RUN IT (needs only Docker Desktop):
+  docker build -t kleiner-bold .
+  docker run -p 8080:8000 -v kb-data:/data kleiner-bold
+  Open http://localhost:8080
+
+WITH DISCORD (and optional API keys): copy .env.example to .env, paste your webhook URL, then:
+  docker run -p 8080:8000 -v kb-data:/data --env-file .env kleiner-bold
+  In the app, use "Send to Discord" on a post, or "Send all to Discord".
+
+SHARE THE FINISHED IMAGE (others need only Docker, no source and no build). Works in Windows PowerShell:
+  docker save -o kleiner-bold-image.tar kleiner-bold          (send this file; zip it first to make it smaller)
+  On the other computer:
+  docker load -i kleiner-bold-image.tar
+  docker run -p 8080:8000 -v kb-data:/data kleiner-bold
+
+Do not put your .env file or webhook URL in the shared image or folder.

@@ -1,0 +1,16 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+sqlalchemy>=2.0
+pydantic>=2.6
+python-multipart>=0.0.9
+Pillow>=10.1
+reportlab>=4.0
+pymupdf>=1.24
+# --- social campaign ---
+imageio-ffmpeg>=0.5     # bundled ffmpeg for TikTok videos (no separate install)
+tzdata>=2024.1          # time zones on Windows
+rapidocr_onnxruntime>=1.2  # offline OCR for scanned magazines when no AI key is set
+deep-translator>=1.11   # free Google Translate / MyMemory, and DeepL with DEEPL_API_KEY: guarantees English posts
+numpy>=1.26             # photo detection inside scanned pages
+# Optional, fully offline translation (large: pulls in PyTorch): pip install argostranslate
+# Optional, better German OCR: pip install pytesseract + install Tesseract with German language data
