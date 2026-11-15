@@ -1,149 +1,176 @@
-# Content Hub × kleiner & bold: print in, social media out
+# StoryGrid
 
-Upload a magazine, brochure, InDesign file or photos. The app reads every page (scans too), proposes which stories are worth posting, writes English posts for Instagram, LinkedIn, X and TikTok in the right sizes, plans when to post them and reminds you when it is time.
+**Turn a magazine into a month of social media posts.**
 
-## The 7 steps, and where they are in the app
+StoryGrid reads the media an organisation already has (magazines, brochures, PDFs, InDesign exports, photos) and prepares the social media posts for it. It proposes which stories are worth posting, writes English posts for **Instagram, LinkedIn, X and TikTok** at each platform's native size, plans when to post them, and reminds you when it is time. Built for **Kleiner & Bold**, and for any company or university with print material and little time for social media.
 
-| Brief | In the app |
-|---|---|
-| 1. Input data | **New edition** → drop PDF (scans work), IDML, text or photos (up to 200 MB per file, 40 files) |
-| 2. AI proposes how many posts + topics, waits for approval | **Plan** → "let the AI decide" or "exactly N posts", pick platforms → **Ideas**: approve / drop / edit / change picture / "Other idea" with feedback / regenerate all with feedback |
-| 3. Generates posts / videos per platform | Instagram 1080×1350 (4:5), LinkedIn 1200×1200 (1:1), X 1600×900 (16:9), TikTok 1080×1920 MP4 video (9:16), each with its own caption + hashtags |
-| 4. User accepts or gives feedback | **Posts**: per post approve, edit text (picture is redrawn), "needs changes", regenerate with feedback; or regenerate all platforms of one idea |
-| 5. Posting schedule | Built automatically: one story per day, mid-week first, LinkedIn 08:30, X 09:30, Instagram 11:00, TikTok 18:30 |
-| 6. User accepts or changes dates | **Schedule**: move any post (date + time), change start date, stories per week, time zone → Approve |
-| 7. Save + remind | **Reminders** + **Posting calendar**: in-app pop-up and browser notification when a post is due, calendar file (.ics) with alarms 60 and 10 min before, "Mark as posted", ZIP posting kit (all media, captions, `schedule.csv`) |
+The AI proposes and people approve, at three points: the ideas, the posts and the schedule. Nothing is published without a human decision, and the app never posts on its own.
 
-Every image and every video frame carries the **trademark line** (Settings → Brand kit → "Trademark line", e.g. `kleiner & bold™`) plus the logo if one is uploaded.
+## How it works
 
-### All output is English (guaranteed)
-Every text that can end up in a post (ideas, facts, captions, video text, the issue label, picture prompts) goes through a translation check. If the source is German (or another language), it is translated. **If no translator can be reached, the step stops with a clear error. It never produces German posts.**
+| Step | What happens | Where in the app |
+|---|---|---|
+| 1. Input | Upload a magazine PDF (scans work), an InDesign **IDML** export, text or photos. Up to 200 MB per file and 40 files. | **New edition** |
+| 2. Ideas | The AI decides how many posts are worth making (or you choose N) and which stories. It waits for your approval. You can edit, drop, ask for "another idea" with feedback, or regenerate. | **Plan**, then **Ideas** |
+| 3. Posts | One post per idea per platform: image or video, caption and hashtags, all in English, in the right size. | **Posts** |
+| 4. Review | Approve each post, edit the text (the picture is redrawn), request changes, or regenerate with feedback. | **Posts** |
+| 5. Schedule | A schedule is built automatically: one story per day, with a default time for each platform. | **Schedule** |
+| 6. Adjust | Move any post to another date or time, change the start date, posts per week or time zone, then approve. | **Schedule** |
+| 7. Remind | An in-app pop-up and browser notification when a post is due, a calendar file with alarms, "Mark as posted", and a ZIP posting kit with all media and captions. | **Reminders**, **Posting calendar** |
 
-| Mode | Who translates |
-|---|---|
-| AI key set | The AI writes English directly; a safety net re-translates anything that is still not English |
-| No AI key | DeepL (if `DEEPL_API_KEY`, free tier 500,000 characters/month) → Argos (offline, if installed) → Google Translate (free, no key) → MyMemory (free) |
+Every image and video frame carries your **trademark line** (for example `kleiner & bold™`) and your logo, if you uploaded one. Set it in *Settings, then Brand kit*.
 
-Scanned pages are now read **column by column**. Before, the OCR read straight across the page and mixed the columns into nonsense, which is why the earlier translation looked broken.
+### Platform formats
+
+| Platform | Output | Size | Caption limit | Default post time |
+|---|---|---|---|---|
+| Instagram | Image | 1080 x 1350 (4:5) | 2,200 | 11:00 |
+| LinkedIn | Image | 1200 x 1200 (1:1) | 3,000 | 08:30 |
+| X | Image | 1600 x 900 (16:9) | 280 | 09:30 |
+| TikTok | MP4 video | 1080 x 1920 (9:16) | 2,200 | 18:30 |
+
+### Everything is English
+Every text that can reach a post goes through a translation check. If the source is German or another language it is translated, and **if no translator can be reached the step stops with a clear error instead of producing posts in the wrong language.**
 
 ### Pictures and video
-For every post idea the picture is chosen in this order:
-1. **A photo from the article itself.** The app finds the photos *inside* scanned pages and cuts them out (11 photos found in the 30-page HTW magazine). In digital PDFs it uses the embedded photos; uploaded photos are used as they are.
-2. **A newly generated picture** when the story has no photo (OpenAI GPT Image with an OpenAI key, otherwise the free Pollinations service).
-3. The whole magazine page only as a last resort, or if you pick it.
+1. **A photo from the article itself.** Photos are found inside scanned pages and cut out, or taken from digital PDFs. Uploaded photos are used as they are.
+2. **A generated picture** when a story has no photo (OpenAI image model with an OpenAI key, otherwise the free Pollinations service).
+3. The whole magazine page, only as a last resort or when you choose it.
 
-"Change picture" (on every idea and every post) lets you choose any article photo, **generate a new picture from your own description** (any language; it is translated first), or use a whole page.
+"Change picture" on every idea and post lets you pick another article photo, describe a new picture in your own words, or use a whole page. The TikTok video is an animated video built from the article's photos, one scene per text line. With an OpenAI key and `CONTENT_HUB_VIDEO_PROVIDER=sora`, you can generate a real AI clip instead (paid per second).
 
-**TikTok video:**
-* **Default:** an animated video built from the article's photos plus a generated picture, one scene per text line.
-* **With `CONTENT_HUB_VIDEO_PROVIDER=sora` and an OpenAI key:** "Generate AI video clip" creates a real AI video (OpenAI Sora, paid per second). Text scenes and the trademark are laid over it, and its soundtrack is kept.
+## Quick start
 
-Landscape posts (X) with portrait photos use a side-by-side layout instead of cutting off heads.
+### Option A: Docker (one image, one command)
+Needs only [Docker Desktop](https://www.docker.com/products/docker-desktop/). On Windows, Docker Desktop also needs WSL (`wsl --install` in an administrator PowerShell, then restart).
 
-The existing print PDF / newsletter / approval workflow is unchanged and still reachable via "Print & newsletter".
+```bash
+docker build -t storygrid .
+docker run -p 8080:8000 -v storygrid-data:/data storygrid
+```
+Open <http://localhost:8080>. The first build takes several minutes (the OCR libraries are large). Your database and files are kept in the `storygrid-data` volume. To pass settings, copy `.env.example` to `.env` and add `--env-file .env` to the `docker run` line. To share the built image with someone who has Docker:
 
-## Running it (Windows, PowerShell)
+```bash
+docker save -o storygrid-image.tar storygrid        # send this file
+docker load -i storygrid-image.tar                  # on the other computer
+```
 
-**Backend**
+### Option B: one script (macOS, Linux, Windows with Git Bash)
+Needs Python 3.10+ and Node.js 18+.
+```bash
+./run.sh                # installs what is missing, starts backend and frontend, opens the browser
+./run.sh --test         # run the tests instead
+./run.sh --no-browser   # start without opening a browser
+```
+Put settings in a `.env` file next to the script (see `.env.example`). Stop with Ctrl+C.
+
+### Option C: manual
 ```powershell
+# Backend (terminal 1)
 cd backend
 python -m venv .venv
-.venv\Scripts\Activate.ps1
+.venv\Scripts\Activate.ps1          # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-# AI key: one of the two (Claude recommended, it reads German scans very well)
-$env:ANTHROPIC_API_KEY = "sk-ant-..."
-# $env:OPENAI_API_KEY = "sk-..."
 uvicorn app.main:app --reload --port 8000
-```
-**Frontend** (second terminal)
-```powershell
+
+# Frontend (terminal 2)
 cd frontend
 npm install
 npm run dev
 ```
-Open http://localhost:5173.
+Open <http://localhost:5173>.
 
-On macOS/Linux use `source .venv/bin/activate` and `export ANTHROPIC_API_KEY=...`.
+## AI mode and basic mode
 
-### All settings (environment variables)
-| Variable | What it does |
+| | With an AI key | Without a key (basic mode) |
+|---|---|---|
+| Reading scans | The AI looks at the page images, so scans work well | OCR (RapidOCR, or Tesseract if installed), read column by column |
+| Choosing stories | The AI picks stories and explains why | Stories are found by their big headlines and scored with rules |
+| Translation | The AI writes English directly, with a safety-net check | DeepL (if a key is set), then Argos (if installed), Google Translate (free), MyMemory (free). **Needs internet.** |
+| Captions | Written natively per platform | Templates |
+
+Set `ANTHROPIC_API_KEY` (recommended) or `OPENAI_API_KEY` to turn AI mode on. Basic mode works, but AI mode is the real product. Cost in AI mode is roughly one large request per magazine plus one per post idea; check your provider's current prices.
+
+## Configuration
+
+Settings are environment variables. All are optional.
+
+| Variable | Purpose |
 |---|---|
-| `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` | AI mode (reads scans, picks stories, writes copy). With OpenAI it also enables GPT Image pictures |
-| `DEEPL_API_KEY` | Best-quality translation in basic mode (free key at deepl.com) |
-| `CONTENT_HUB_TRANSLATOR` | Force `deepl`, `argos`, `google` or `mymemory` |
-| `CONTENT_HUB_IMAGE_PROVIDER` | `openai`, `pollinations` or `off` (default: openai if key, else pollinations) |
-| `CONTENT_HUB_IMAGE_MODEL` | OpenAI image model, default `gpt-image-1-mini` (OpenAI requires organisation verification for GPT Image) |
-| `CONTENT_HUB_VIDEO_PROVIDER=sora` | Enables AI video clips (needs `OPENAI_API_KEY`); `CONTENT_HUB_VIDEO_MODEL` default `sora-2` |
-| `CONTENT_HUB_AUTO_GENERATE=0` | Don't generate pictures automatically (only on request) |
-| `CONTENT_HUB_AI_MODEL` | Override the text model |
+| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | Turn on AI mode. An OpenAI key also enables generated pictures. |
+| `CONTENT_HUB_AI_MODEL` | Use a different text model. |
+| `CONTENT_HUB_AI_TIMEOUT` | Seconds to wait for the AI (default 180). |
+| `DEEPL_API_KEY` | Best translation quality in basic mode (free tier available). |
+| `CONTENT_HUB_TRANSLATOR` | Force `deepl`, `argos`, `google` or `mymemory`. |
+| `CONTENT_HUB_IMAGE_PROVIDER` | `openai`, `pollinations` or `off`. Default is `openai` with a key, otherwise `pollinations`. |
+| `CONTENT_HUB_IMAGE_MODEL` | OpenAI image model (default `gpt-image-1-mini`). |
+| `CONTENT_HUB_IMAGE_TIMEOUT` | Seconds to wait for a picture (default 180). |
+| `CONTENT_HUB_VIDEO_PROVIDER` | Set to `sora` for AI video clips (needs `OPENAI_API_KEY`). `CONTENT_HUB_VIDEO_MODEL` defaults to `sora-2`. |
+| `CONTENT_HUB_AUTO_GENERATE` | Set to `0` to generate pictures only on request. |
+| `CONTENT_HUB_MAX_UPLOAD_MB` | Largest file accepted (default 200). |
+| `CONTENT_HUB_PUBLIC_URL` | Public web address used for links in exported newsletters. |
+| `CONTENT_HUB_CORS` | Allowed browser origins (default is the local dev server). |
+| `CONTENT_HUB_DB`, `CONTENT_HUB_STORAGE` | Where the database and files are kept. |
+| `DISCORD_WEBHOOK_URL` | Enables "Send to Discord" (see below). |
+| `DISCORD_MAX_UPLOAD_MB` | Largest file attached to a Discord message (default 8). |
 
-### AI mode vs basic mode
-* **With a key** (`ANTHROPIC_API_KEY` or `OPENAI_API_KEY`): the AI looks at the page images, so scanned magazines work. It translates to English, picks the stories, writes native copy per platform and can crop the best photo from a page. Optional: `CONTENT_HUB_AI_MODEL` to choose another model.
-* **Without a key** (basic mode): still works, but needs internet for translation and pictures. Scanned pages are read with OCR (RapidOCR installs with `pip`; Tesseract with German data is used instead if installed), stories are found by their big headlines, text is translated with the free translators above, and captions come from templates. Pollinations' free tier is slow (about 1 picture per 15 seconds) and may add a small watermark.
+## Send posts to Discord
 
-Cost per 30-page magazine in AI mode is roughly one big request (all pages) plus one request per post idea. Check your provider's current prices.
+1. In Discord open the channel, then **Edit Channel, Integrations, Webhooks, New Webhook, Copy Webhook URL**.
+2. Put the URL in `.env` as `DISCORD_WEBHOOK_URL=...` and restart.
+3. In the app, use **Send to Discord** on a post, or **Send all to Discord** on the Posts or Saved screen.
 
-### Tests
-```powershell
+Each post arrives as one message with its caption, hashtags and picture (and the video, if it fits under the size limit). Captions cannot ping `@everyone` or anyone else. **Treat the webhook URL as a secret**: anyone who has it can post in your channel. The app does not remember what it has sent, so sending twice posts twice.
+
+## Project structure
+
+```
+backend/                  FastAPI + SQLite
+  app/
+    routers/              HTTP endpoints (campaign flow, Discord, editions, brands)
+    campaign_source.py    PDFs, photos, text and IDML become "source pages"
+    campaign_ai.py        step 2 (ideas) and step 3 (copy), each with an AI path and an offline path
+    campaign_render.py    platform-sized images, TikTok video, trademark stamp
+    scheduler.py          posting schedule, .ics calendar, CSV
+    ai.py, ocr.py, photos.py, translate.py, imagegen.py, idml.py, discord.py
+  tests/                  pytest suite
+frontend/                 React + TypeScript + Vite + Tailwind
+  src/pages/              Campaign flow, Posting calendar, Settings
+  src/components/campaign/  the step-by-step screens
+Dockerfile                one image: website + server
+run.sh                    one-command local start
+docs/                     presentation notes and change notes
+```
+The original print PDF, newsletter and approval workflow still work and are reachable via "Print & newsletter".
+
+## Tests
+```bash
 cd backend
 pip install -r requirements-dev.txt
 pytest
 ```
-18 tests: the original 12 plus the full 7-step flow, the AI path (fake AI), IDML/INDD, "German never reaches a post", "no translator → clear error", picture generation, and photo detection.
+24 tests cover the full 7-step flow, the AI path (with a fake AI), IDML and `.indd` handling, "German never reaches a post", "no translator gives a clear error", picture generation, photo detection, and Discord sending (against a fake Discord server). The tests do not call any real AI or Discord service.
 
-## What changed in the code
+## Limitations
 
-**Backend (FastAPI)**
-* `app/ai.py`: Claude / OpenAI client (vision + JSON), switched by environment variable
-* `app/ocr.py`: optional offline OCR (Tesseract or RapidOCR), column-aware reading order
-* `app/translate.py`: the English guarantee (DeepL / Argos / Google / MyMemory chain + language detection)
-* `app/photos.py`: finds and cuts out the photos inside scanned pages
-* `app/imagegen.py`: new pictures (OpenAI GPT Image / Pollinations) and AI video clips (OpenAI Sora)
-* `app/campaign_source.py`: turns PDFs (page renders, text, embedded photos), photos, text and IDML into "source pages"; language detection
-* `app/campaign_ai.py`: step 2 (ideas) and step 3 (copy), each with an AI path and an offline path; platform rules and character limits
-* `app/campaign_render.py`: platform-sized images (photo or "magazine page" style), TikTok MP4 (zoom + text scenes), trademark stamp
-* `app/scheduler.py`: best-time schedule, .ics calendar with alarms, CSV for bulk upload tools
-* `app/routers/campaign.py`: all campaign endpoints, background jobs with progress
-* `app/idml.py`: reads InDesign IDML; `.indd` gets a clear "export as PDF or IDML" message (only InDesign itself can open .indd)
-* `models.py`: new tables `campaigns`, `source_pages`, `post_ideas`, `social_posts`; `brands.trademark` (added automatically to existing databases)
-* Upload limit 25 MB → 200 MB (`CONTENT_HUB_MAX_UPLOAD_MB`), SQLite WAL mode
+- **It does not publish by itself.** Posting directly needs each platform's API with an approved developer app, or a scheduler such as Buffer. StoryGrid reminds you instead and exports a posting kit.
+- **Reminders only fire while the app is open in a browser tab.** With the tab closed, the downloadable calendar file (`.ics`) is the reliable reminder.
+- **There are no user accounts.** The "Acting as" switch is a demo. Do not expose the app to the open internet without putting access control in front of it.
+- **Basic mode** translates with free online services and writes template captions. Quality varies, and it needs internet access.
+- **Photo detection in scans is a heuristic.** It finds most photos but sometimes misses one or includes part of a caption. You can always choose another picture.
+- **AI pictures are illustrations.** Label them if your audience could mistake them for real photos of the people or places in the article.
+- **`.indd` files cannot be read** (a closed format). In InDesign use *File, Export, Adobe PDF* or *File, Save As, IDML*.
 
-**Frontend (React)**
-* `pages/Campaign.tsx` + `components/campaign/*`: the step-by-step flow
-* `pages/PostingCalendar.tsx`: all scheduled posts, "due now", mark as posted, calendar download
-* `reminders.ts`: checks every minute, toast + browser notification, badge in the sidebar
-* Settings: AI status + trademark line; links to the campaign from the editions list and the edition workspace
-* Fixed: picking files with "click to browse" in the upload dialog attached nothing (only drag & drop worked)
+## Roadmap ideas
 
-## Limits to be honest about in the presentation
-* The app does not post by itself. That needs each platform's API with an approved developer app, or a scheduler like Buffer (see below). It reminds you instead.
-* Basic mode (no AI key) translates with free services and writes template captions. The AI mode is the real product.
-* Photo detection in scans is a heuristic. It finds most photos, but now and then it misses one or includes part of a caption. You can always pick another picture.
-* AI pictures are illustrations, not documentation: label them if your audience could mistake them for real photos of the people or places in the article.
-* Login and user accounts are still the demo "Acting as" switch from the original code.
+Not built yet: server-side reminders by email or Slack, user accounts, direct publishing through a scheduler such as Buffer, and engagement analytics to tune posting times.
 
----
+## More
 
-## Presentation talking points
+- [`docs/PRESENTATION.md`](docs/PRESENTATION.md): talking points for presenting the project
+- [`docs/CHANGES.md`](docs/CHANGES.md): how this version differs from the original prototype
+- [`frontend/BRAND.md`](frontend/BRAND.md): how to change the colours, fonts and logo
 
-### Full automation with Buffer (or similar)
-* Buffer publishes to Instagram, LinkedIn, X, TikTok and more at scheduled times. Pricing (Buffer's pricing page, Nov 2026): **Essentials $6 per channel/month** ($5 billed yearly), **Team $12 per channel/month** ($10 yearly; adds unlimited users and approval workflows). Free plan: 3 channels, 10 queued posts each.
-* Our 4 platforms: **$24/month on Essentials**, **$48/month on Team**. That's about the cost of one or two hours of a working student per month. In exchange, the whole "copy, download, open app, paste, post" routine disappears.
-* How it plugs in: Buffer has an API (Essentials includes API keys). After step 6, instead of creating reminders, the app sends each approved post (media + caption + time) to the matching Buffer channel. The schedule we already compute becomes Buffer's queue. Until that is built, `schedule.csv` in the posting kit is the hand-over.
-* Alternatives to mention: Hootsuite, Later, Metricool, or the native Meta Business Suite (Instagram/Facebook only, free).
+## License
 
-### How we would implement it at kleiner & bold (or a university)
-1. **Pilot** with one publication they already have (e.g. the latest customer magazine): run it through the tool, compare the time against the current manual process.
-2. **Brand setup once**: colours, logo, trademark line, tone of voice.
-3. **Human in the loop stays**: the AI proposes, people approve at three points (ideas, posts, schedule). Nobody loses control over what is published.
-4. **Connect a scheduler** (Buffer) after the pilot, so approved posts publish themselves.
-5. **Measure**: time per issue, number of posts per issue, reach and engagement before vs after.
-
-### Why it's worth changing
-* **Content already exists and is under-used**: a 30-page magazine holds 5–10 posts that are usually never made. The work (research, photos, interviews) is already paid for.
-* **Time**: reading, picking, translating, resizing for 4 formats and writing 4 captions per story is hours of work per issue. Here it's minutes plus review.
-* **Consistency**: every post is on-brand (colours, logo, ™) and in the right size for each platform. No more stretched or cropped images.
-* **Reach in English**: international audiences, students and partners, without a translator per post.
-* **Regular posting**: a schedule at good times keeps channels alive between print issues, which platforms reward with reach.
-* **Low risk**: nothing is published without approval; it runs on top of existing tools; it's cheap to try.
-* **Common objections and answers**: "AI makes mistakes" → humans approve every step, and the AI is told never to invent facts. "We already have a social media person" → they get their time back for community work and strategy. "Data protection" → only already-published material is processed, and with API use the provider does not train on the data (check the provider's terms for the contract).
+No license has been chosen yet. Add a `LICENSE` file before others use or contribute to the project.
