@@ -16,7 +16,7 @@ export default function Workspace() {
   if (error || !edition) return <ErrorNote message={error ?? "Issue not found."} onRetry={reload} />;
 
   return (
-    <div className="flex h-screen flex-col">
+    <div className="flex h-[calc(100vh-4rem)] flex-col">
       <header className="flex items-center gap-4 border-b border-ink-200 bg-white px-6 py-3">
         <Link to="/editions" className="text-ink-500 hover:text-ink-900" aria-label="Back to editions"><ArrowLeft size={18} /></Link>
         <div className="min-w-0">

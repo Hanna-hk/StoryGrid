@@ -75,6 +75,7 @@ function Timeline({ campaign, onChange, editable, showActions }: { campaign: Cam
                     {showActions && (
                       <>
                         <CopyText text={post.full_text} label="Copy" />
+                        <DiscordButton postId={post.id} />
                         <a className="btn-secondary" href={post.video_url ?? post.image_url ?? "#"} download><Download size={14} /> Media</a>
                         <button
                           className={isPosted ? "btn-secondary" : "btn-primary"}

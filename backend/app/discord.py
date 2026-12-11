@@ -23,7 +23,7 @@ class DiscordError(Exception):
 
 
 def webhook_url() -> str:
-    return os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+    return os.environ.get("DISCORD_WEBHOOK_URL", "").strip().strip("\"'")
 
 
 def is_configured() -> bool:
@@ -67,14 +67,16 @@ def pick_files(paths: list[Path | None]) -> tuple[list[Path], list[str]]:
     limit = max_upload_bytes()
     keep: list[Path] = []
     notes: list[str] = []
+    total = 0
     for path in paths:
         if path is None or not path.is_file():
             continue
         size = path.stat().st_size
-        if size > limit:
+        if size > limit or (keep and total + size > limit):
             notes.append(f"{path.name} is {size / 1048576:.1f} MB, too large to attach here. Download it from the app.")
         elif len(keep) < MAX_FILES:
             keep.append(path)
+            total += size
     return keep, notes
 
 

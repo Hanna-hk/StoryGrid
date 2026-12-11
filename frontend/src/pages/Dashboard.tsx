@@ -1,54 +1,66 @@
-import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { api } from "../api";
 import NewEditionModal from "../components/NewEditionModal";
-import { Empty, ErrorNote, PageHeader, Spinner, StatusBadge, fmtDate } from "../components/ui";
-import { useLoad } from "../hooks";
-import { STATUS_LABEL, Status } from "../types";
 
-const ORDER: Status[] = ["draft", "in_review", "changes_requested", "approved", "distributed"];
+const STEPS = [
+  { title: "Upload", text: "Press New edition and drop in your PDF." },
+  { title: "Plan", text: "Open Plan posts, pick platforms and approve the ideas." },
+  { title: "Publish", text: "Check each post, set a date and follow it in the Posting calendar." },
+];
+
+// Where the three post cards sit at each step: inside the page, fanned out, lined up on dates.
+const CARDS = [
+  ["translate(20px,40px) scale(.5)", "translate(30px,90px) scale(.5)", "translate(40px,140px) scale(.5)"],
+  ["translate(190px,0) rotate(-6deg)", "translate(250px,100px) rotate(4deg)", "translate(180px,190px) rotate(-3deg)"],
+  ["translate(240px,10px)", "translate(240px,110px)", "translate(240px,210px)"],
+];
+
+/** A drawing of the tool: one magazine page turning into scheduled posts. */
+function Preview({ step }: { step: number }) {
+  return (
+    <div aria-hidden="true" className="relative mx-auto h-[19rem] w-[22rem] max-w-full">
+      <div className="absolute left-0 top-0 flex h-72 w-52 flex-col gap-2 bg-white p-4 shadow-[0_24px_40px_-16px_#2E100066]">
+        <b className="border-b-4 border-accent-500 pb-1 font-display text-2xl">Magazine</b>
+        <span className="h-24 bg-accent-100" />
+        {[100, 90, 95, 70, 85].map((w, i) => <span key={i} className="h-2 bg-ink-100" style={{ width: `${w}%` }} />)}
+      </div>
+      {["Instagram", "LinkedIn", "X"].map((name, i) => (
+        <div key={name} className="absolute left-0 top-0 flex h-20 w-28 flex-col justify-between bg-accent-500 p-2 text-white shadow-lg transition-all duration-700" style={{ transform: CARDS[step][i], opacity: step ? 1 : 0, transitionDelay: `${i * 90}ms` }}>
+          <b className="text-sm">{name}</b>
+          <span className="text-xs">{step === 2 ? `Day ${i * 2 + 1}, 10:00` : "Post idea"}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function Dashboard() {
-  const { data, loading, error, reload } = useLoad(api.dashboard, []);
+  const [step, setStep] = useState(1);
   const [creating, setCreating] = useState(false);
   return (
-    <>
-      <PageHeader title="Dashboard" subtitle="Where every issue stands." actions={<button className="btn-primary" onClick={() => setCreating(true)}><Plus size={16} /> New edition</button>} />
-      {loading && !data ? <Spinner /> : error || !data ? <ErrorNote message={error ?? "No data."} onRetry={reload} /> : (
-        <div className="space-y-8 p-8">
-          <dl className="grid gap-px border border-ink-200 bg-ink-200 sm:grid-cols-3 xl:grid-cols-6">
-            <div className="bg-white p-5"><dt className="kicker">All issues</dt><dd className="mt-3 font-display text-5xl">{data.total}</dd></div>
-            {ORDER.map((s) => (
-              <div key={s} className="bg-white p-5"><dt className="kicker">{STATUS_LABEL[s]}</dt><dd className="mt-3 font-display text-5xl">{data.counts[s] ?? 0}</dd></div>
-            ))}
-          </dl>
-          {data.stale > 0 && (
-            <p className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{data.stale} issue(s) have outputs older than their content. Open them and regenerate.</p>
-          )}
-          <section>
-            <h2 className="kicker mb-3">Recent issues</h2>
-            {data.recent.length === 0 ? (
-              <Empty title="No issues yet" body="Upload a layout file and images to create your first edition." action={<button className="btn-primary" onClick={() => setCreating(true)}>New edition</button>} />
-            ) : (
-              <ul className="panel divide-y divide-ink-100">
-                {data.recent.map((e) => (
-                  <li key={e.id}>
-                    <Link to={`/editions/${e.id}`} className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-ink-50">
-                      <div className="min-w-0">
-                        <p className="truncate font-medium">{e.title}</p>
-                        <p className="text-xs text-ink-500">{e.brand_name}, {e.issue_label}, {fmtDate(e.publish_date)}</p>
-                      </div>
-                      <StatusBadge status={e.status} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+    <div className="relative flex min-h-[calc(100vh-4rem)] flex-col justify-center overflow-hidden bg-accent-50 px-5 py-8">
+      <span aria-hidden="true" className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-accent-100" />
+      <div className="relative mx-auto grid w-full max-w-5xl items-center gap-10 md:grid-cols-2">
+        <div>
+          <h1 className="font-display text-5xl md:text-6xl">One magazine in, a week of posts out.</h1>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button className="btn-primary" onClick={() => setCreating(true)}>New edition</button>
+            <Link to="/editions" className="btn-secondary">My editions</Link>
+          </div>
         </div>
-      )}
+        <Preview step={step} />
+      </div>
+      <ol className="relative mx-auto mt-8 grid w-full max-w-5xl gap-2 md:grid-cols-3">
+        {STEPS.map((s, i) => (
+          <li key={s.title}>
+            <button aria-pressed={step === i} onClick={() => setStep(i)} onPointerEnter={() => setStep(i)} onFocus={() => setStep(i)} className={`h-full w-full border-t-4 p-4 text-left transition-colors ${step === i ? "border-accent-500 bg-white" : "border-accent-100"}`}>
+              <b className="block font-display text-2xl">{i + 1}. {s.title}</b>
+              <span className="mt-1 block text-sm">{s.text}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
       {creating && <NewEditionModal onClose={() => setCreating(false)} />}
-    </>
+    </div>
   );
 }

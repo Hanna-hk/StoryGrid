@@ -14,7 +14,7 @@ export const PLATFORM: Record<SocialChannel, { label: string; icon: typeof Insta
 export function PlatformBadge({ channel }: { channel: SocialChannel }) {
   const { label, icon: Icon, color } = PLATFORM[channel];
   return (
-    <span className={`inline-flex items-center gap-1.5 border px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider ${color}`}>
+    <span className={`inline-flex items-center gap-1.5 border px-2 py-0.5 font-mono text-[11px] font-medium ${color}`}>
       <Icon size={12} /> {label}
     </span>
   );

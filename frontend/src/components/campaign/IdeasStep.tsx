@@ -13,7 +13,7 @@ const SOURCE_LABEL: Record<PostIdea["image_source"], string> = {
 
 export function ImageSourceBadge({ idea }: { idea: PostIdea }) {
   const style = idea.image_source === "article" ? "border-emerald-600 text-emerald-800" : idea.image_source === "generated" ? "border-accent-600 text-accent-700" : "border-ink-300 text-ink-700";
-  return <span className={`border px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider ${style}`}>{SOURCE_LABEL[idea.image_source]}</span>;
+  return <span className={`border px-1.5 py-0.5 font-mono text-[11px] font-medium ${style}`}>{SOURCE_LABEL[idea.image_source]}</span>;
 }
 
 export function ImagePicker({ campaign, idea, onChange, onClose }: { campaign: Campaign; idea: PostIdea; onChange: (c: Campaign) => void; onClose: () => void }) {

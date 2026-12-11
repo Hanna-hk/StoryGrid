@@ -22,13 +22,13 @@ def _full_text(post: SocialPost) -> str:
     return (post.caption + ("\n\n" + " ".join(tags) if tags else "")).strip()
 
 
-def _deliver(post: SocialPost, idea: PostIdea) -> list[str]:
+def _deliver(post: SocialPost, idea: PostIdea | None) -> list[str]:
     """Send one post. Returns the notes about files that could not be attached."""
     files, notes = discord.pick_files([
         STORAGE_DIR / post.image_path if post.image_path else None,
         STORAGE_DIR / post.video_path if post.video_path else None,
     ])
-    content = discord.build_content(post.channel, idea.title, _full_text(post), notes)
+    content = discord.build_content(post.channel, idea.title if idea else "", _full_text(post), notes)
     discord.send(content, files)
     return notes
 
@@ -80,8 +80,9 @@ def send_campaign(campaign_id: int, payload: CampaignSendIn | None = None, db: S
     if not rows:
         raise HTTPException(status_code=409, detail="There are no posts to send yet.")
     edition = db.get(Edition, campaign.edition_id)
+    edition_title = edition.title if edition else "Campaign"
     try:
-        discord.send(f"**New posts from {edition.title}** · {len(rows)} post{'s' if len(rows) != 1 else ''} below")
+        discord.send(f"**New posts from {edition_title}** · {len(rows)} post{'s' if len(rows) != 1 else ''} below")
     except discord.DiscordError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     sent, failed, notes = 0, [], []

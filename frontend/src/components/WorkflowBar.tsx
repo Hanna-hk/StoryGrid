@@ -63,7 +63,7 @@ export default function WorkflowBar({ edition, onChange }: { edition: EditionDet
         <ol className="flex items-center gap-2 text-xs">
           {STEPS.map((step, index) => (
             <li key={step.status} className="flex items-center gap-2">
-              <span className={`border px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider ${index < current ? "border-ink-900 text-ink-900" : index === current ? "border-ink-900 bg-ink-900 text-white" : "border-ink-200 text-ink-300"}`}>{step.label}</span>
+              <span className={`border px-2.5 py-1 font-mono text-[11px] ${index < current ? "border-ink-900 text-ink-900" : index === current ? "border-ink-900 bg-ink-900 text-white" : "border-ink-200 text-ink-300"}`}>{step.label}</span>
               {index < STEPS.length - 1 && <span className="h-px w-4 bg-ink-200" />}
             </li>
           ))}

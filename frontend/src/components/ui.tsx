@@ -12,7 +12,7 @@ const STATUS_MARK: Record<Status, string> = {
 
 export function StatusBadge({ status }: { status: Status }) {
   return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap font-mono text-[11px] font-medium uppercase tracking-wider text-ink-900">
+    <span className="inline-flex items-center gap-2 whitespace-nowrap font-mono text-[11px] font-medium text-ink-900">
       <span className={`h-2.5 w-2.5 ${STATUS_MARK[status]}`} aria-hidden="true" />
       {STATUS_LABEL[status]}
     </span>
@@ -23,7 +23,7 @@ export function ColorSpaceBadge({ space }: { space: string }) {
   const cmyk = space === "CMYK";
   return (
     <span
-      className={`inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider ${cmyk ? "border-alert-700 text-alert-700" : "border-ink-300 text-ink-700"}`}
+      className={`inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[11px] font-medium ${cmyk ? "border-alert-700 text-alert-700" : "border-ink-300 text-ink-700"}`}
       title={cmyk ? "CMYK source. Web and social use an sRGB derivative." : undefined}
     >
       {cmyk && <AlertTriangle size={12} />} {space}
@@ -50,19 +50,17 @@ export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () 
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4 border-b border-ink-900 px-8 pb-5 pt-8">
-      <div>
-        <h1 className="font-display text-4xl text-ink-900">{title}</h1>
-        {subtitle && <p className="mt-2 text-sm text-ink-500">{subtitle}</p>}
-      </div>
-      <div className="flex gap-2">{actions}</div>
+    <header className="page-enter px-5 py-16 text-center">
+      <h1 className="font-display text-5xl md:text-7xl">{title}</h1>
+      {subtitle && <p className="mt-4 text-xl">{subtitle}</p>}
+      <div className="mt-7 flex justify-center gap-3">{actions}</div>
     </header>
   );
 }
 
 export function Empty({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
   return (
-    <div className="mx-auto max-w-md border border-dashed border-ink-300 p-10 text-center">
+    <div className="mx-auto max-w-md rounded-xl border border-ink-200 bg-white p-10 shadow-sm text-center">
       <p className="font-display text-xl text-ink-900">{title}</p>
       <p className="mt-2 text-sm text-ink-500">{body}</p>
       {action && <div className="mt-5 flex justify-center">{action}</div>}

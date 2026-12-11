@@ -11,15 +11,39 @@
 
 @layer components {
   /* Display type: heavy, tight, used for page titles, step titles and big numerals. */
-  .font-display { font-family: "Archivo Variable", Archivo, "Helvetica Neue", Arial, sans-serif; font-weight: 800; letter-spacing: -0.025em; line-height: 1.08; }
+  .font-display { font-family: "PT Serif", Georgia, serif; font-weight: 400; line-height: 1.15; }
 
-  .btn { @apply inline-flex items-center justify-center gap-2 border px-4 py-2 text-sm font-semibold tracking-tight transition-colors disabled:cursor-not-allowed disabled:opacity-40; }
-  .btn-primary { @apply btn border-ink-900 bg-ink-900 text-white hover:border-accent-600 hover:bg-accent-600; }
-  .btn-secondary { @apply btn border-ink-900 bg-white text-ink-900 hover:bg-ink-900 hover:text-white; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold transition duration-150 active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-40; }
+  .btn-primary { @apply btn border-accent-600 bg-accent-600 text-white shadow-sm hover:bg-accent-700 hover:shadow-md; }
+  .btn-secondary { @apply btn border-ink-200 bg-white text-ink-900 shadow-sm hover:border-ink-500; }
   .btn-danger { @apply btn border-alert-700 bg-white text-alert-700 hover:bg-alert-700 hover:text-white; }
 
-  .input { @apply w-full border border-ink-300 bg-white px-3 py-2 text-sm text-ink-900 placeholder:text-ink-300 focus:border-ink-900; }
-  .label { @apply mb-1.5 block font-mono text-[11px] font-medium uppercase tracking-wider text-ink-500; }
-  .kicker { @apply font-mono text-[11px] font-medium uppercase tracking-wider text-ink-500; }
-  .panel { @apply border border-ink-200 bg-white; }
+  .input { @apply w-full rounded-md border border-ink-300 bg-white px-3 py-2 text-sm text-ink-900 placeholder:text-ink-300 focus:border-ink-900; }
+  .label { @apply mb-1.5 block text-xs font-medium text-ink-500; }
+  .kicker { @apply text-sm font-medium text-ink-500; }
+  .panel { @apply overflow-hidden rounded-lg border border-ink-200 bg-white shadow-sm; }
 }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes grow { from { transform: scaleX(0); } }
+.page-enter { animation: rise .45s cubic-bezier(.2,.8,.2,1) backwards; }
+.grow-x { transform-origin: left; animation: grow .9s cubic-bezier(.7,0,.2,1) .15s backwards; }
+.fixed.inset-0 > * { animation: rise .28s cubic-bezier(.2,.8,.2,1) backwards; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes up { from { transform: translateY(110%); } }
+@keyframes run { to { transform: translateX(-50%); } }
+.page-enter { animation: rise .4s backwards; }
+.btn-primary, .btn-secondary, .btn-secondary:hover { border-color: #FF6A00; }
+.btn-primary, .btn-secondary { text-transform: uppercase; letter-spacing: .06em; padding: .8rem 1.5rem; }
+.btn-secondary { color: #FF6A00; }
+.btn-secondary:hover { background: #FF6A00; color: #fff; }
+.btn-primary:hover { background: #2B1000; border-color: #2B1000; }
+.slide { transition: opacity .9s, transform 6s ease-out; }
+.reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+.marquee { display: flex; width: max-content; animation: run 40s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.field { display: block; width: 100%; margin-top: .25rem; border-bottom: 2px solid #2B1000; background: transparent; padding: .6rem 0; font-size: 1.25rem; font-weight: 400; text-transform: none; transition: border-color .2s; }
+.field:focus { border-color: #FF6A00; }

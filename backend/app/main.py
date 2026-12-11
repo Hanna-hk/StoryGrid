@@ -35,8 +35,24 @@ def seed_defaults() -> None:
         db.commit()
 
 
+def _load_discord_env() -> None:
+    """Load DISCORD_* settings from the repository .env when launched directly without run.sh or Docker."""
+    env_file = Path(__file__).resolve().parents[2] / ".env"
+    if not env_file.is_file():
+        return
+    for raw in env_file.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        if key.startswith("DISCORD_"):
+            os.environ.setdefault(key, value.strip().strip("\"'"))
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    _load_discord_env()
     init_db()
     seed_defaults()
     campaign.reset_stuck_jobs()
