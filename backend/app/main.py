@@ -1,4 +1,5 @@
 import os
+import sys
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -35,8 +36,10 @@ def seed_defaults() -> None:
         db.commit()
 
 
-def _load_discord_env() -> None:
-    """Load DISCORD_* settings from the repository .env when launched directly without run.sh or Docker."""
+def _load_env() -> None:
+    """Load settings from the repository .env when launched directly without run.sh or Docker."""
+    if "pytest" in sys.modules:
+        return
     env_file = Path(__file__).resolve().parents[2] / ".env"
     if not env_file.is_file():
         return
@@ -46,13 +49,13 @@ def _load_discord_env() -> None:
             continue
         key, _, value = line.partition("=")
         key = key.strip()
-        if key.startswith("DISCORD_"):
+        if key:
             os.environ.setdefault(key, value.strip().strip("\"'"))
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    _load_discord_env()
+    _load_env()
     init_db()
     seed_defaults()
     campaign.reset_stuck_jobs()

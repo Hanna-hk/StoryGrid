@@ -4,6 +4,7 @@ Set ONE of these environment variables before starting the backend:
 
     ANTHROPIC_API_KEY=...      -> Claude (default model below, vision + JSON)
     OPENAI_API_KEY=...         -> OpenAI chat completions (vision + JSON)
+    GEMINI_API_KEY=...         -> Google Gemini (OpenAI-compatible endpoint, vision + JSON)
 
 Optional: CONTENT_HUB_AI_MODEL to override the model name.
 
@@ -23,6 +24,7 @@ from dataclasses import dataclass
 
 ANTHROPIC_DEFAULT_MODEL = "claude-sonnet-5-5"
 OPENAI_DEFAULT_MODEL = "gpt-4o-mini"
+GEMINI_DEFAULT_MODEL = "gemini-3.5-flash-lite"
 TIMEOUT_SECONDS = int(os.environ.get("CONTENT_HUB_AI_TIMEOUT", "180"))
 
 
@@ -44,6 +46,8 @@ def provider() -> tuple[str, str] | None:
         return "anthropic", model or ANTHROPIC_DEFAULT_MODEL
     if os.environ.get("OPENAI_API_KEY", "").strip():
         return "openai", model or OPENAI_DEFAULT_MODEL
+    if os.environ.get("GEMINI_API_KEY", "").strip():
+        return "gemini", model or GEMINI_DEFAULT_MODEL
     return None
 
 
@@ -55,7 +59,7 @@ def status() -> dict:
             "provider": None,
             "model": None,
             "note": "No AI key set: stories are found with OCR + rules and translated with a free translator "
-            "(needs internet); captions are simpler. Set ANTHROPIC_API_KEY or OPENAI_API_KEY for the full AI version.",
+            "(needs internet); captions are simpler. Set ANTHROPIC_API_KEY, OPENAI_API_KEY, or GEMINI_API_KEY for the full AI version.",
         }
     return {"enabled": True, "provider": current[0], "model": current[1], "note": ""}
 
@@ -131,11 +135,20 @@ def complete_json(system: str, prompt: str, images: list[ImagePart] | None = Non
         if image.label:
             parts.append({"type": "text", "text": image.label})
         data_url = f"data:{image.media_type};base64,{base64.b64encode(image.data).decode()}"
-        parts.append({"type": "image_url", "image_url": {"url": data_url, "detail": "high"}})
+        img_obj = {"url": data_url}
+        if name == "openai":
+            img_obj["detail"] = "high"
+        parts.append({"type": "image_url", "image_url": img_obj})
     parts.append({"type": "text", "text": prompt})
+    if name == "gemini":
+        endpoint = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+        api_key = os.environ["GEMINI_API_KEY"].strip()
+    else:
+        endpoint = "https://api.openai.com/v1/chat/completions"
+        api_key = os.environ["OPENAI_API_KEY"].strip()
     result = _post(
-        "https://api.openai.com/v1/chat/completions",
-        {"authorization": f"Bearer {os.environ['OPENAI_API_KEY'].strip()}"},
+        endpoint,
+        {"authorization": f"Bearer {api_key}"},
         {
             "model": model,
             "max_tokens": max_tokens,

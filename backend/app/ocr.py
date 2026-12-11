@@ -91,7 +91,7 @@ def read_lines(path: Path) -> list[OcrLine]:
         result, _ = _rapid()(str(path))
         out = []
         for box, text, score in result or []:
-            if score < 0.6:
+            if float(score) < 0.6:
                 continue
             ys = [point[1] for point in box]
             xs = [point[0] for point in box]
